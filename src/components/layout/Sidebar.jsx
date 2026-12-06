@@ -1,7 +1,7 @@
 import { paletteText } from "@/lib/palette";
 import React, { useState, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, LayoutGrid, Clock, Eye, Sun, Moon, Clapperboard, Calendar, Bookmark, Trash2, PlayCircle, BookOpen, BookCheck, ShieldAlert, BookImage, Tags, Users, X, Gift, Scale } from "lucide-react";
+import { Home, LayoutGrid, Clock, Eye, Sun, Moon, Clapperboard, Calendar, Bookmark, Trash2, PlayCircle, BookOpen, BookCheck, ShieldAlert, BookImage, Tags, Users, X, Gift, Gamepad2, Scale } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWorks } from "@/hooks/useWorks";
 import { worksApi } from "@/api/works";
@@ -22,6 +22,7 @@ const navItems = [
   { label: "Enrichissement", icon: BookImage, path: "/Enrichissement",                  color: "#6366F1" },
   { label: "Tags",       icon: Tags,      path: "/TagsManager",                     color: "#8B5CF6" },
   { label: "Cadeaux", icon: Gift, path: "/Gifts" },
+  { label: "Jeux", icon: Gamepad2, path: "/Games" },
 ];
 
 const TOP_GENRES = ["juifs", "polar", "procès", "cinéma", "biopic", "histoire"];
