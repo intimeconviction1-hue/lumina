@@ -70,7 +70,10 @@ const Thematiques = lazy(() => import('./pages/Thematiques'));
 const Gifts = lazy(() => import('./pages/Gifts'));
 const PersonStudies = lazy(() => import('./pages/PersonStudies'));
 
+const Games = lazy(() => import('./pages/Games'));
+
 export const PAGES = {
+    "Games": Games,
     "Gifts": Gifts,
     "Thematiques": Thematiques,
     "PersonStudies": PersonStudies,
