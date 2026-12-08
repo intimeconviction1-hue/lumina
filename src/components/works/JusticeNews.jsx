@@ -16,7 +16,7 @@ export default function JusticeNews() {
   const items = filterNews(data?.articles || [],region).filter(a=>type==="Tous"||a.type===type);
   return <section aria-labelledby="justice-news-title" className="space-y-3 rounded-xl border p-4">
     <h3 id="justice-news-title" className="text-xl font-semibold">Actualité culturelle : Procès / Justice</h3>
-    <p className="text-sm">Source : {data?.provider || 'GDELT / RSS de secours'}. Films, séries, livres et documentaires. Origine des œuvres non confirmée : non classés. Dates de détection (GDELT) ou de publication (RSS), actualisation toutes les 5 minutes.</p>
+    <p className="text-sm">Source : {data?.provider || 'GDELT / RSS de secours'}. Films, séries, livres et documentaires. Origine indiquée uniquement si explicitement identifiable dans le titre. Sinon : non classés. Dates de détection (GDELT) ou de publication (RSS), actualisation toutes les 5 minutes.</p>
     <div className="flex flex-wrap gap-2" role="group" aria-label="Zone géographique">
       {REGIONS.map(r => <button key={r} type="button" aria-pressed={region===r} onClick={()=>setRegion(r)} className={"min-h-11 rounded-lg border px-3 text-sm "+(region===r?"font-bold ring-2 ring-current":"")}>{r}</button>)}
     </div>
