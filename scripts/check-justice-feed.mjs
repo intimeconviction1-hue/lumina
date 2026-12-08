@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import handler from "../api/justice-news.js";
+import handler from "../server/justiceNewsHandler.js";
 let status, body;
 const res={setHeader(){},status(code){status=code;return this;},json(value){body=value;return this;}};
 await handler({method:"GET"},res);

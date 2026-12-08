@@ -2,9 +2,9 @@ import { normalizeNews } from "../src/lib/justiceNews.js";
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({error:"Méthode non autorisée"});
   const url = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
-  url.search = new URLSearchParams({query:'("criminal trial" OR "court verdict" OR "procès criminel" OR "cour d’assises" OR "court hearing")',mode:"artlist",format:"json",maxrecords:"75",sort:"datedesc",timespan:"7d"}).toString();
+  url.search = new URLSearchParams({query:'("criminal trial" OR "court verdict" OR "procès criminel" OR "cour d’assises" OR "court hearing")',mode:"artlist",format:"json",maxrecords:"50",sort:"datedesc",timespan:"7d"}).toString();
   try {
-    const response = await fetch(url, {signal:AbortSignal.timeout(20000),redirect:"error"});
+    const response = await fetch(url, {signal:AbortSignal.timeout(12000),redirect:"error"});
     if (!response.ok) throw new Error("Source indisponible");
     const payload = await response.json();
     if (!Array.isArray(payload.articles)) throw new Error("Réponse inattendue");

@@ -6,7 +6,7 @@ export default function JusticeNews() {
   const {data,isLoading,isError,isFetching,refetch} = useQuery({
     queryKey:["justice-news"],
     queryFn:async ({signal}) => {
-      const r = await fetch("/api/justice-news",{signal});
+      const r = await fetch("/api/works?mode=justice-news",{signal});
       if (!r.ok) throw new Error("Fil indisponible");
       return (await r.json()).articles;
     },

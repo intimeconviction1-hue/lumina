@@ -21,7 +21,7 @@ export default function Thematiques({ onEditWork, onDeleteWork }) {
       <header className="space-y-2">
         <h1 className="text-xl font-semibold" style={{ color: "var(--text-primary)" }}>Thématiques</h1>
         <h2 id="theme-title" className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
-          <Scale className="h-6 w-6 shrink-0" aria-hidden="true" /> Procès / Justice
+          <Scale className="h-8 w-8 shrink-0 rounded-lg border p-1 sm:h-10 sm:w-10" aria-hidden="true" /> Procès / Justice
         </h2>
         <p className="text-sm" role="status" style={{ color: "var(--text-secondary)" }}>
           {isLoading ? "Chargement…" : `${works.length} film${works.length === 1 ? "" : "s"}`}
