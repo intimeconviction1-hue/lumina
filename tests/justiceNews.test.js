@@ -15,3 +15,5 @@ test("tri, doublons, liens dangereux, dates et filtres",()=>{
 });
 
 test("lieu explicite et incertitudes",()=>{for(const [title,country] of [["Trial in Paris","France"],["Trial in New York","United States"],["Court in Berlin","Germany"],["Trial in Tokyo","Japan"],["Trial in Toronto","Canada"],["French media reports trial",null],["Trial in Paris and court in Tokyo",null]]) assert.equal(trialCountry(title),country); const items=normalizeNews([{title:"Trial in New York",url:"https://example.fr/a",seendate:"20261208T100000Z",sourcecountry:"France"},{title:"Trial update",url:"https://example.fr/b",seendate:"20261208T100000Z",sourcecountry:"France"}]);assert.equal(filterNews(items,"USA").length,1);assert.equal(filterNews(items,"France").length,0);assert.equal(filterNews(items,"Non classés").length,1);});
+
+test("expanded worldwide locations",()=>{for(const [title,region] of [["Court in Lisbon","Europe hors France"],["Trial in Bangkok","Asie"],["Trial in Nairobi","Reste du monde"],["Procès à Tunis","Reste du monde"],["Court in Dublin","Europe hors France"]]) assert.equal(regionFor(trialCountry(title)),region);});

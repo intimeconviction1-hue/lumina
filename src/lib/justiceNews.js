@@ -18,7 +18,8 @@ const locations = [
   ["Japan", "Japan|Japon|Tokyo"], ["China", "China|Chine|Beijing|Pékin"],
   ["India", "India|Inde|New Delhi"], ["South Korea", "South Korea|Corée du Sud|Seoul|Séoul"],
   ["Brazil", "Brazil|Brésil|Brasilia"], ["Canada", "Canada|Toronto|Montréal|Ottawa"],
-  ["Australia", "Australia|Australie|Sydney"], ["South Africa", "South Africa|Afrique du Sud"]
+  ["Australia", "Australia|Australie|Sydney"], ["South Africa", "South Africa|Afrique du Sud"],
+  ["Portugal","Portugal|Lisbon|Lisbonne"], ["Netherlands","Netherlands|Pays-Bas|Amsterdam"], ["Switzerland","Switzerland|Suisse|Geneva|Genève"], ["Poland","Poland|Pologne|Warsaw|Varsovie"], ["Ukraine","Ukraine|Kyiv|Kiev"], ["Sweden","Sweden|Suède|Stockholm"], ["Norway","Norway|Norvège|Oslo"], ["Greece","Greece|Grèce|Athens|Athènes"], ["Ireland","Ireland|Irlande|Dublin"], ["Pakistan","Pakistan|Islamabad"], ["Indonesia","Indonesia|Indonésie|Jakarta"], ["Thailand","Thailand|Thaïlande|Bangkok"], ["Singapore","Singapore|Singapour"], ["Vietnam","Vietnam|Hanoi"], ["Philippines","Philippines|Manila|Manille"], ["Israel","Israel|Israël|Tel Aviv"], ["Iran","Iran|Tehran|Téhéran"], ["Turkey","Turkey|Turquie|Ankara"], ["Mexico","Mexico|Mexique|Mexico City"], ["Argentina","Argentina|Argentine|Buenos Aires"], ["Chile","Chile|Chili|Santiago"], ["Colombia","Colombia|Colombie|Bogotá"], ["Egypt","Egypt|Égypte|Cairo|Le Caire"], ["Morocco","Morocco|Maroc|Rabat"], ["Tunisia","Tunisia|Tunisie|Tunis"], ["Algeria","Algeria|Algérie|Algiers|Alger"], ["Kenya","Kenya|Nairobi"], ["Nigeria","Nigeria|Nigéria|Abuja"], ["New Zealand","New Zealand|Nouvelle-Zélande|Wellington"]
 ];
 export function trialCountry(title) {
   const matches = locations.filter(([, names]) => {
