@@ -1,3 +1,4 @@
+import JusticeNews from "@/components/works/JusticeNews";
 import { Scale } from "lucide-react";
 import { useMemo } from "react";
 import WorksGrid from "@/components/works/WorksGrid";
@@ -29,6 +30,7 @@ export default function Thematiques({ onEditWork, onDeleteWork }) {
           href="https://www.senscritique.com/liste/coupable_ou_non_coupable/176872"
           target="_blank" rel="noreferrer">Liste d’origine sur SensCritique</a>
       </header>
+      <JusticeNews />
       {!isLoading && (
         <WorksGrid
           works={works}
