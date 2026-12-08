@@ -8,14 +8,14 @@ export default function JusticeNews() {
     queryFn:async ({signal}) => {
       const r = await fetch("/api/works?mode=justice-news",{signal});
       if (!r.ok) throw new Error("Fil indisponible");
-      return (await r.json()).articles;
+      return await r.json();
     },
     staleTime:300000,refetchInterval:300000,retry:1
   });
-  const items = filterNews(data || [],region);
+  const items = filterNews(data?.articles || [],region);
   return <section aria-labelledby="justice-news-title" className="space-y-3 rounded-xl border p-4">
     <h3 id="justice-news-title" className="text-xl font-semibold">Fil d’actualité judiciaire</h3>
-    <p className="text-sm">Sources internationales via GDELT. Lieu du procès estimé à partir du titre, uniquement si explicite. Les autres articles restent non classés. Dates de détection, actualisation toutes les 5 minutes.</p>
+    <p className="text-sm">Source : {data?.provider || 'GDELT / RSS de secours'}. Lieu du procès estimé à partir du titre, uniquement si explicite. Les autres articles restent non classés. Dates de détection (GDELT) ou de publication (RSS), actualisation toutes les 5 minutes.</p>
     <div className="flex flex-wrap gap-2" role="group" aria-label="Zone géographique">
       {REGIONS.map(r => <button key={r} type="button" aria-pressed={region===r} onClick={()=>setRegion(r)} className={"min-h-11 rounded-lg border px-3 text-sm "+(region===r?"font-bold ring-2 ring-current":"")}>{r}</button>)}
     </div>
