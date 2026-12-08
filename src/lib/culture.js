@@ -5,3 +5,11 @@ export function cultureType(title){if(!/(?:\btrial\b|\bcourtroom\b|\bjustice\b|p
 export function duplicateWorks(works,form){return works.filter(w=>key(w.title)===key(form.title)&&w.type===form.type&&(!w.year||!form.year||Number(w.year)===Number(form.year)));}
 
 export function explicitOrigin(title){const m=/(?:^|\b)(French|American|British|German|Italian|Spanish|Japanese|Chinese|Indian|South Korean|Canadian|Australian|français|française|américain|américaine|japonais|japonaise)\s+(?:film|movie|series|série|novel|roman|documentary|documentaire|book|livre)\b/iu.exec(title);if(!m)return null;return ({french:"France",american:"United States",british:"United Kingdom",german:"Germany",italian:"Italy",spanish:"Spain",japanese:"Japan",chinese:"China",indian:"India","south korean":"South Korea",canadian:"Canada",australian:"Australia",francais:"France",francaise:"France",americain:"United States",americaine:"United States",japonais:"Japan",japonaise:"Japan"})[key(m[1])]||null;}
+
+export const curatedCulture = [
+{title:"Prima Facie : critique du film",url:"https://www.bfi.org.uk/sight-and-sound/reviews/prima-facie-cynthia-erivo-gives-towering-performance-overly-literal-adaptation-successful-one-woman-show",source:"BFI",date:"2026-11-13T00:00:00Z",type:"film",country:null,region:null},
+{title:"An Eye for an Eye : critique du documentaire",url:"https://www.theguardian.com/film/2026/dec/08/an-eye-for-an-eye-review-twisty-turny-tale-personal-retribution-iran",source:"The Guardian",date:"2026-12-08T00:00:00Z",type:"documentaire",country:null,region:null},
+{title:"The Good Lawyer : critique du film",url:"https://www.whats-on-netflix.com/what-to-watch/the-good-lawyer-netflix-movie-review/",source:"What's on Netflix",date:"2026-11-09T00:00:00Z",type:"film",country:"France",region:"France"},
+{title:"L’Affaire Marie-Claire : critique du film",url:"https://www.lemonde.fr/cinema/article/2026/11/03/l-affaire-marie-claire-le-proces-de-bobigny-au-cinema-sans-effets-de-manche_6805536_3476.html",source:"Le Monde",date:"2026-11-03T00:00:00Z",type:"film",country:"France",region:"France"}
+];
+export function searchCulture(items,query){return items.filter(a=>key(a.title).includes(key(query)));}

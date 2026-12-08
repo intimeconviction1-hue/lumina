@@ -1,4 +1,4 @@
-import { cultureType, explicitOrigin, workRegion } from "../src/lib/culture.js";
+import { cultureType, explicitOrigin, workRegion, curatedCulture } from "../src/lib/culture.js";
 import { normalizeNews } from "../src/lib/justiceNews.js";
 const feeds = ["https://www.theguardian.com/film/rss","https://www.theguardian.com/books/rss","https://www.theguardian.com/tv-and-radio/rss","https://www.france24.com/fr/culture/rss","https://variety.com/feed/"];
 const decode = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
@@ -22,5 +22,5 @@ export default async function handler(req,res) {
   if(p.status==="rejected" && b.status==="rejected"){res.setHeader("Cache-Control","no-store");return res.status(503).json({error:"Sources indisponibles"});}
   const provider=p.status==="fulfilled"&&p.value.length?"GDELT + RSS internationaux":"RSS internationaux";
   res.setHeader("Cache-Control","public, s-maxage=300, stale-while-revalidate=300");
-  return res.status(200).json({articles:cultural,provider});
+  return res.status(200).json({articles:[...new Map([...curatedCulture.filter(a=>Date.now()-Date.parse(a.date)<60*86400000),...cultural].map(a=>[a.url,a])).values()].sort((a,b)=>b.date.localeCompare(a.date)),provider:provider+" + sélection vérifiée"});
 }

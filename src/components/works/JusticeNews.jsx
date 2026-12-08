@@ -1,7 +1,9 @@
+import { searchCulture } from "@/lib/culture";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { REGIONS, filterNews } from "@/lib/justiceNews";
 export default function JusticeNews() {
+  const [search,setSearch]=useState("");
   const [type,setType]=useState("Tous");
   const [region,setRegion] = useState("Tous");
   const {data,isLoading,isError,isFetching,refetch} = useQuery({
@@ -13,10 +15,11 @@ export default function JusticeNews() {
     },
     staleTime:300000,refetchInterval:300000,retry:1
   });
-  const items = filterNews(data?.articles || [],region).filter(a=>type==="Tous"||a.type===type);
+  const items = searchCulture(filterNews(data?.articles || [],region).filter(a=>type==="Tous"||a.type===type),search);
   return <section aria-labelledby="justice-news-title" className="space-y-3 rounded-xl border p-4">
     <h3 id="justice-news-title" className="text-xl font-semibold">Actualité culturelle : Procès / Justice</h3>
     <p className="text-sm">Source : {data?.provider || 'GDELT / RSS de secours'}. Films, séries, livres et documentaires. Origine indiquée uniquement si explicitement identifiable dans le titre. Sinon : non classés. Dates de détection (GDELT) ou de publication (RSS), actualisation toutes les 5 minutes.</p>
+    <label className="block text-sm">Rechercher une œuvre dans le fil<input className="block w-full rounded-lg border p-2" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Titre du film ou du livre" /></label>
     <div className="flex flex-wrap gap-2" role="group" aria-label="Zone géographique">
       {REGIONS.map(r => <button key={r} type="button" aria-pressed={region===r} onClick={()=>setRegion(r)} className={"min-h-11 rounded-lg border px-3 text-sm "+(region===r?"font-bold ring-2 ring-current":"")}>{r}</button>)}
     </div>
