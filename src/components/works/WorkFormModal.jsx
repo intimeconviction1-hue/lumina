@@ -1,3 +1,4 @@
+import { duplicateWorks } from "@/lib/culture";
 import { paletteText } from "@/lib/palette";
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -140,7 +141,7 @@ function TagInput({ tags = [], onChange, suggestions = [] }) {
   );
 }
 
-export default function WorkFormModal({ open, onClose, work, onSave, onAddGqSelection }) {
+export default function WorkFormModal({ open, onClose, work, onSave, onAddGqSelection, initialType, initialTag }) {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -171,13 +172,13 @@ export default function WorkFormModal({ open, onClose, work, onSave, onAddGqSele
         status: effectiveStatus(work),
       });
     } else {
-      setForm(emptyForm);
+      setForm({...emptyForm,type:initialType||"film",status:initialType==="livre"?"Envie de lire":"À voir",tags:initialTag?[initialTag]:[]});
     }
     setCompletionDate(savedCompletionDate);
     setShowExtra(false);
     setImageError("");
     setSaveError("");
-  }, [work, open, savedCompletionDate]);
+  }, [work, open, savedCompletionDate, initialType, initialTag]);
 
   const set = (field, value) => setForm(p => ({ ...p, [field]: value }));
 
@@ -252,6 +253,7 @@ export default function WorkFormModal({ open, onClose, work, onSave, onAddGqSele
 
   const handleSubmit = async () => {
     if (!form.title.trim() || uploading) return;
+    if (!work && initialTag && duplicateWorks(allWorks,form).length) {setSaveError("Œuvre déjà présente. Rattachez la fiche existante depuis la thématique.");return;}
     setSaveError("");
     setSaving(true);
     try {
@@ -262,6 +264,7 @@ export default function WorkFormModal({ open, onClose, work, onSave, onAddGqSele
       }
       const data = {
         ...form,
+        tags:initialTag?[...new Set([...form.tags,initialTag])]:form.tags,
         cover_image: cover_image || null,
         creator: form.creator || null,
         creator_name: form.creator || null,
