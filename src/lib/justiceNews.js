@@ -24,7 +24,8 @@ const locations = [
 export function trialCountry(title) {
   const matches = locations.filter(([, names]) => {
     const pattern = new RegExp("(?:trial|hearing|verdict|court|procès|audience|jugement|tribunal|cour d.assises)\\s+(?:in|at|en|au|aux|à|de|du)\\s+(?:" + names + ")(?![\\p{L}])", "iu");
-    return pattern.test(title);
+    const prefix = new RegExp("(?:^|[^\\p{L}])(?:"+names+")(?:[’\u0027]s)?\\s+(?:criminal\\s+|district\\s+|high\\s+|supreme\\s+)?(?:court|tribunal)(?![\\p{L}])","iu");
+    return pattern.test(title) || prefix.test(title);
   });
   return matches.length === 1 ? matches[0][0] : null;
 }
