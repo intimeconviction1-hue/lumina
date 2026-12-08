@@ -1,4 +1,4 @@
-export const REGIONS = ["Tous", "France", "USA", "Europe hors France", "Asie", "Reste du monde"];
+export const REGIONS = ["Tous", "France", "USA", "Europe hors France", "Asie", "Reste du monde", "Non classés"];
 const europe = new Set("Albania|Andorra|Austria|Belarus|Belgium|Bosnia and Herzegovina|Bulgaria|Croatia|Cyprus|Czech Republic|Czechia|Denmark|Estonia|Finland|Germany|Greece|Hungary|Iceland|Ireland|Italy|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Malta|Moldova|Monaco|Montenegro|Netherlands|North Macedonia|Macedonia|Norway|Poland|Portugal|Romania|Russia|San Marino|Serbia|Slovakia|Slovenia|Spain|Sweden|Switzerland|Ukraine|United Kingdom|Vatican City".split("|"));
 const asia = new Set("Afghanistan|Armenia|Azerbaijan|Bahrain|Bangladesh|Bhutan|Brunei|Cambodia|China|Georgia|Hong Kong|India|Indonesia|Iran|Iraq|Israel|Japan|Jordan|Kazakhstan|Kuwait|Kyrgyzstan|Laos|Lebanon|Macau|Malaysia|Maldives|Mongolia|Myanmar|Nepal|North Korea|Oman|Pakistan|Palestine|Philippines|Qatar|Saudi Arabia|Singapore|South Korea|Sri Lanka|Syria|Taiwan|Tajikistan|Thailand|Timor-Leste|Turkey|Turkmenistan|United Arab Emirates|Uzbekistan|Vietnam|Yemen".split("|"));
 export function regionFor(country) {
@@ -7,6 +7,25 @@ export function regionFor(country) {
   if (europe.has(country)) return "Europe hors France";
   if (asia.has(country)) return "Asie";
   return country ? "Reste du monde" : null;
+}
+// Conservative headline-only inference: explicit court/trial location, never publisher country.
+const locations = [
+  ["France", "France|Paris|Lyon|Marseille|Bordeaux|Toulouse|Nantes"],
+  ["United States", "United States|USA|New York|Los Angeles|Chicago|Washington DC|Texas|Florida|California"],
+  ["United Kingdom", "United Kingdom|London|Londres|England|Angleterre"],
+  ["Germany", "Germany|Allemagne|Berlin"], ["Italy", "Italy|Italie|Rome"],
+  ["Spain", "Spain|Espagne|Madrid"], ["Belgium", "Belgium|Belgique|Brussels|Bruxelles"],
+  ["Japan", "Japan|Japon|Tokyo"], ["China", "China|Chine|Beijing|Pékin"],
+  ["India", "India|Inde|New Delhi"], ["South Korea", "South Korea|Corée du Sud|Seoul|Séoul"],
+  ["Brazil", "Brazil|Brésil|Brasilia"], ["Canada", "Canada|Toronto|Montréal|Ottawa"],
+  ["Australia", "Australia|Australie|Sydney"], ["South Africa", "South Africa|Afrique du Sud"]
+];
+export function trialCountry(title) {
+  const matches = locations.filter(([, names]) => {
+    const pattern = new RegExp("(?:trial|hearing|verdict|court|procès|audience|jugement|tribunal|cour d.assises)\\\\s+(?:in|at|en|au|aux|à|de|du)\\\\s+(?:" + names + ")(?![\\\\p{L}])", "iu");
+    return pattern.test(title);
+  });
+  return matches.length === 1 ? matches[0][0] : null;
 }
 export function normalizeNews(articles) {
   const seen = new Set();
@@ -23,9 +42,9 @@ export function normalizeNews(articles) {
     const date = Date.parse(m[1]+"-"+m[2]+"-"+m[3]+"T"+m[4]+":"+m[5]+":"+m[6]+"Z");
     if (!Number.isFinite(date)) return [];
     seen.add(key);
-    return [{title:a.title.trim(), url:key, source:url.hostname, country:a.sourcecountry || null, region:regionFor(a.sourcecountry), date:new Date(date).toISOString()}];
+    return [{title:a.title.trim(), url:key, source:url.hostname, country:trialCountry(a.title), sourceCountry:a.sourcecountry || null, region:regionFor(trialCountry(a.title)), date:new Date(date).toISOString()}];
   }).sort((a,b) => b.date.localeCompare(a.date));
 }
 export function filterNews(items, region) {
-  return region === "Tous" ? items : items.filter(a => a.region === region);
+  return region === "Tous" ? items : items.filter(a => region === "Non classés" ? !a.region : a.region === region);
 }
