@@ -1,3 +1,4 @@
+import justiceNewsHandler from "../server/justiceNewsHandler.js";
 import { randomBytes } from 'crypto';
 import { ensureGiftRecipientsColumn, getSql, WRITABLE, ARRAY_COLS, SORT_COLUMNS, norm } from './_lib.js';
 import { gqDocumentaries } from '../server/gqDocumentaries.js';
@@ -15,6 +16,7 @@ async function addGqSelection(sql, ids, res) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.mode === 'justice-news') return justiceNewsHandler(req, res);
   try {
     const sql = getSql();
 
