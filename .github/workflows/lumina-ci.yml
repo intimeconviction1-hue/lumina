@@ -31,3 +31,25 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/check-justice-feed.mjs
+
+  culture-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install chromium --with-deps
+      - run: npm run build
+      - run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/lumina-preview.log 2>&1 &
+          for i in {1..30}; do curl -fs http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/culture-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: culture-screenshots
+          path: culture-*.png

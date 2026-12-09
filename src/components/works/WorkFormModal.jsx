@@ -333,7 +333,7 @@ export default function WorkFormModal({ open, onClose, work, onSave, onAddGqSele
               <Label>Type</Label>
               <div className="flex flex-wrap gap-1.5">
                 {TYPES.map(t => (
-                  <button key={t} type="button" onClick={() => set("type", t)}
+                  <button key={t} type="button" aria-pressed={form.type === t} onClick={() => set("type", t)}
                     className="px-2.5 py-1 rounded-full text-[11.5px] font-medium border transition-all capitalize"
                     style={form.type === t
                       ? { borderColor: paletteText("#0B2545"), backgroundColor: "light-dark(#e8eff7, #304c72)", color: "var(--text-primary)" }
