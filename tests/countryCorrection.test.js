@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {countryParts,countryValue,applyCountries} from "../src/lib/countryCorrection.js";
+test("coproductions et absence de pays",()=>{assert.deepEqual(countryParts("France, Japon; france"),["france","Japon"]);assert.equal(countryValue([]),null);assert.equal(countryValue(["France","Japon"]),"France, Japon");});
+test("échec partiel et données pour annulation",async()=>{const r=await applyCountries([{id:1,country:"France"},{id:2,country:null}],"Japon",async id=>{if(id===2)throw Error();});assert.deepEqual(r,{succeeded:[{id:1,country:"France",applied:"Japon"}],failed:[2]});});
