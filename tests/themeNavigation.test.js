@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {matchesRegion,changeThemeTags,articleWork} from "../src/lib/themeNavigation.js";
+test("coproductions and unknown origins",()=>{assert.ok(matchesRegion("États-Unis, Allemagne","USA"));assert.ok(matchesRegion("États-Unis, Allemagne","Europe hors France"));assert.ok(matchesRegion(null,"Non classés"));});
+test("detach only removes selected theme",()=>{assert.deepEqual(changeThemeTags(["autre","procès / justice"],"procès / justice",false),["autre"]);assert.deepEqual(changeThemeTags(["autre"],"autre",true),["autre"]);});
+test("article links only unique exact match",()=>{const w={title:"Prima Facie",type:"film"};assert.equal(articleWork({title:"Prima Facie : critique du film",type:"film"},[w]),w);assert.equal(articleWork({title:"Prima Facie : critique du film",type:"film"},[w,w]),null);});

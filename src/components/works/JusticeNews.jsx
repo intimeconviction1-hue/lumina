@@ -1,8 +1,9 @@
+import { Link } from "react-router-dom";
 import { searchCulture } from "@/lib/culture";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { REGIONS, filterNews } from "@/lib/justiceNews";
-export default function JusticeNews() {
+export default function JusticeNews({works=[],onDiscover,matchWork}) {
   const [search,setSearch]=useState("");
   const [type,setType]=useState("Tous");
   const [region,setRegion] = useState("Tous");
@@ -28,7 +29,7 @@ export default function JusticeNews() {
     <p role="status" className="text-sm">{isLoading?"Chargement…":isError?"Fil temporairement indisponible. Réessayez.":items.length+" articles"}</p>
     <ul className="max-h-96 space-y-3 overflow-y-auto">{items.map(a=><li key={a.url} className="border-b pb-3">
       <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-medium underline">{a.title}</a>
-      <p className="text-xs">{a.source} · {a.country || "Origine non confirmée"} · <time dateTime={a.date}>{new Date(a.date).toLocaleString("fr-FR")}</time></p>
+      <div className="flex flex-wrap gap-3 py-2">{matchWork?.(a,works)?<Link className="underline" to={"/WorkDetail?id="+encodeURIComponent(matchWork(a,works).id)}>Voir la fiche</Link>:<button className="min-h-11 underline" onClick={()=>onDiscover?.(a)}>Rechercher ou ajouter cette œuvre</button>}</div><p className="text-xs">{a.source} · {a.country || "Origine non confirmée"} · <time dateTime={a.date}>{new Date(a.date).toLocaleString("fr-FR")}</time></p>
     </li>)}</ul>
     {!isLoading && !isError && !items.length && <p>Aucun article dans cette zone pour le moment.</p>}
   </section>;
