@@ -1,10 +1,10 @@
 import {useState,useEffect,useRef} from "react";
 import {countryParts,countryValue,applyCountries} from "@/lib/countryCorrection";
 const countries=["France","États-Unis","Royaume-Uni","Allemagne","Italie","Espagne","Belgique","Canada","Japon","Chine","Inde","Corée du Sud","Suisse","Australie","Brésil","Mexique","Iran","Israël"];
-export default function CountryCorrection({targets,onClose,update,works}){
+export default function CountryCorrection({targets,onClose,update,works,preset=null}){
  const [parts,setParts]=useState([]),[custom,setCustom]=useState(""),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[undo,setUndo]=useState([]),[confirmed,setConfirmed]=useState(false);
  const dialog=useRef(null),lock=useRef(false);
- useEffect(()=>{if(targets.length){setParts(targets.length===1?countryParts(targets[0].country):[]);setCustom("");setConfirmed(false);dialog.current?.showModal();}else dialog.current?.close();},[targets]);
+ useEffect(()=>{if(targets.length){setParts(preset?[preset]:targets.length===1?countryParts(targets[0].country):[]);setCustom("");setConfirmed(false);dialog.current?.showModal();}else dialog.current?.close();},[targets,preset]);
  const save=(id,country)=>update.mutateAsync({id,patch:{country}});
  async function commit(){if(lock.current||!confirmed)return;lock.current=true;setBusy(true);try{const r=await applyCountries(targets,countryValue(parts),save);setUndo(r.succeeded);setResult(r.succeeded.length+" classement(s) corrigé(s), "+r.failed.length+" échec(s).");onClose();}finally{lock.current=false;setBusy(false);}}
  async function restore(){if(lock.current)return;lock.current=true;setBusy(true);const remaining=[];let restored=0;try{for(const w of undo){const current=works.find(x=>x.id===w.id);if(!current||current.country!==w.applied){remaining.push(w);continue;}try{await save(w.id,w.country);restored++;}catch{remaining.push(w);}}setUndo(remaining);setResult(restored+" correction(s) annulée(s), "+remaining.length+" non restaurée(s).");}finally{lock.current=false;setBusy(false);}}
