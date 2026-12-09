@@ -12,7 +12,7 @@ export function parseJusticeRss(xml, sourceCountry = null) {
     metadata.set(title,{type:cultureType(title+" "+description),country:explicitOrigin(title)});
     return {title,url,seendate:date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z"),sourcecountry:sourceCountry};
   }).filter(Boolean));
-  return normalized.map(a=>({...a,...metadata.get(a.title)}));
+  return normalized.map(a=>({...a,...metadata.get(a.title),region:workRegion(metadata.get(a.title)?.country)}));
 }
 export default async function handler(req,res) {
   if(req.method!=="GET") return res.status(405).json({error:"Méthode non autorisée"});
