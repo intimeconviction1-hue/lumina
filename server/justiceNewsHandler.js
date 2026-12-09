@@ -8,7 +8,7 @@ export function parseJusticeRss(xml, sourceCountry = null) {
     const get = tag => decode(new RegExp("<"+tag+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+tag+">","i").exec(item)?.[1]?.trim() || "");
     const title=get("title"), url=get("link"), date=new Date(get("pubDate"));
     const description=get("description").replace(/<[^>]*>/g," ");
-    if (!cultureType(title+" "+description) || !Number.isFinite(date.getTime())) return null;
+    if (!cultureType(title+" "+description) || !/\b(courtroom|criminal trial|murder trial|jury|court case|court proceedings|trial of|on trial|legal drama|judicial proceedings|procès|assises|tribunal|audience judiciaire)\b/iu.test(title+" "+description) || !Number.isFinite(date.getTime())) return null;
     metadata.set(title,{type:cultureType(title+" "+description),country:explicitOrigin(title)});
     return {title,url,seendate:date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z"),sourcecountry:sourceCountry};
   }).filter(Boolean));
