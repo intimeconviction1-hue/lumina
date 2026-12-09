@@ -127,7 +127,7 @@ function WorkRow({ work, onEdit, onDelete, onToggleFavorite }) {
   );
 }
 
-export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onToggleFavorite, onFilter, emptyMessage, emptySubtext, resultScope, selectMode = false, selectedIds = new Set(), onToggleSelect, renderWorkAction }) {
+export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onToggleFavorite, onFilter, emptyMessage, emptySubtext, resultScope, selectMode = false, selectedIds = new Set(), onToggleSelect, renderWorkAction, onWorkDrop, getDragIds }) {
   const [viewMode, setViewMode] = useState("grid");
 
   // Le tri est piloté par le panneau de filtres (filters.sort) en amont dans AllWorks.
@@ -135,6 +135,39 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
   const [limit, setLimit] = useState(PAGE_SIZE);
   useEffect(() => setLimit(PAGE_SIZE), [resultScope]);
   const visibleWorks = works.slice(0, limit);
+  const gesture = React.useRef(null);
+  const suppressClick = React.useRef(false);
+  function dragProps(work) {
+    if (!onWorkDrop) return {};
+    return {
+      onPointerDownCapture(e) {
+        if (!e.isPrimary || e.button !== 0 || !e.target.closest("img")) return;
+        suppressClick.current = false;
+        gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, work };
+        e.target.setPointerCapture(e.pointerId);
+      },
+      onPointerMoveCapture(e) {
+        const g = gesture.current;
+        if (!g || g.id !== e.pointerId) return;
+        if (Math.hypot(e.clientX-g.x,e.clientY-g.y)>10) g.active=true;
+        if(g.active) e.preventDefault();
+      },
+      onPointerUpCapture(e) {
+        const g=gesture.current;
+        if(!g || g.id!==e.pointerId) return;
+        gesture.current=null;
+        if(!g.active) return;
+        suppressClick.current=true;
+        e.preventDefault();
+        const country=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-country-drop]")?.dataset.countryDrop;
+        if(country) onWorkDrop(getDragIds?.(g.work) || [g.work.id],country);
+      },
+      onPointerCancelCapture(){gesture.current=null;},
+      onClickCapture(e){if(suppressClick.current){suppressClick.current=false;e.preventDefault();e.stopPropagation();}},
+      onDragStartCapture(e){if(e.target.closest("img")) e.preventDefault();},
+      className:"min-w-0 [&_img]:touch-none [&_img]:cursor-grab [&_img]:select-none"
+    };
+  }
 
   if (works.length === 0) {
     return (
@@ -187,7 +220,7 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
         >
           {visibleWorks.map((work) => (
             <React.Fragment key={work.id}>
-            <div className={renderWorkAction?"min-w-0":"contents"}><WorkCard
+            <div className={renderWorkAction?"min-w-0":"contents"} {...dragProps(work)}><WorkCard
               work={work}
               onEdit={onEdit}
               onDelete={onDelete}
@@ -203,7 +236,7 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
       ) : (
         <div className="flex flex-col gap-2">
           {visibleWorks.map((work) => (
-            <div key={work.id} className={renderWorkAction?"min-w-0":"contents"}><WorkRow
+            <div key={work.id} className={renderWorkAction?"min-w-0":"contents"} {...dragProps(work)}><WorkRow
               work={work}
               onEdit={onEdit}
               onDelete={onDelete}
