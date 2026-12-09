@@ -187,7 +187,7 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
         >
           {visibleWorks.map((work) => (
             <React.Fragment key={work.id}>
-            <div className="min-w-0"><WorkCard
+            <div className={renderWorkAction?"min-w-0":"contents"}><WorkCard
               work={work}
               onEdit={onEdit}
               onDelete={onDelete}
@@ -203,7 +203,7 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
       ) : (
         <div className="flex flex-col gap-2">
           {visibleWorks.map((work) => (
-            <div key={work.id}><WorkRow
+            <div key={work.id} className={renderWorkAction?"min-w-0":"contents"}><WorkRow
               work={work}
               onEdit={onEdit}
               onDelete={onDelete}
