@@ -127,7 +127,7 @@ function WorkRow({ work, onEdit, onDelete, onToggleFavorite }) {
   );
 }
 
-export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onToggleFavorite, onFilter, emptyMessage, emptySubtext, resultScope, selectMode = false, selectedIds = new Set(), onToggleSelect }) {
+export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onToggleFavorite, onFilter, emptyMessage, emptySubtext, resultScope, selectMode = false, selectedIds = new Set(), onToggleSelect, renderWorkAction }) {
   const [viewMode, setViewMode] = useState("grid");
 
   // Le tri est piloté par le panneau de filtres (filters.sort) en amont dans AllWorks.
@@ -186,8 +186,8 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
           className="relative z-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-4"
         >
           {visibleWorks.map((work) => (
-            <WorkCard
-              key={work.id}
+            <React.Fragment key={work.id}>
+            <div className="min-w-0"><WorkCard
               work={work}
               onEdit={onEdit}
               onDelete={onDelete}
@@ -197,19 +197,18 @@ export default function WorksGrid({ works, onEdit, onDelete, onStatusChange, onT
               selectMode={selectMode}
               selected={selectedIds.has(work.id)}
               onToggleSelect={onToggleSelect}
-            />
+            />{renderWorkAction?.(work)}</div></React.Fragment>
           ))}
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {visibleWorks.map((work) => (
-            <WorkRow
-              key={work.id}
+            <div key={work.id}><WorkRow
               work={work}
               onEdit={onEdit}
               onDelete={onDelete}
               onToggleFavorite={onToggleFavorite}
-            />
+            />{renderWorkAction?.(work)}</div>
           ))}
         </div>
       )}
