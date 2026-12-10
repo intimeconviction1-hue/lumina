@@ -1,0 +1,52 @@
+name: Lumina performance
+on:
+  pull_request:
+  push:
+    branches: ['perf/lumina-v01-2']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Prepare base
+        run: |
+          git worktree add --detach /tmp/lumina-base origin/main
+          cd /tmp/lumina-base
+          npm ci
+          npm run build
+      - name: Start static previews
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/head.log 2>&1 &
+          cd /tmp/lumina-base
+          npm run preview -- --host 127.0.0.1 --port 4174 > /tmp/base.log 2>&1 &
+          for port in 4173 4174; do
+            for i in $(seq 1 30); do curl -fsS http://127.0.0.1:$port/ >/dev/null && break; sleep 1; done
+            curl -fsS http://127.0.0.1:$port/ >/dev/null
+          done
+      - name: Lighthouse shell only (no Neon)
+        run: |
+          mkdir -p reports
+          for variant in head base; do
+            port=4173
+            if [ "$variant" = base ]; then port=4174; fi
+            for device in mobile desktop; do
+              flags=""
+              if [ "$device" = desktop ]; then flags="--preset=desktop"; fi
+              npx --yes lighthouse@12.8.2 http://127.0.0.1:$port/ $flags --chrome-flags="--headless --no-sandbox" --output=json --output-path=reports/$variant-$device.json --only-categories=performance --quiet
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-shell-comparison
+          path: reports/

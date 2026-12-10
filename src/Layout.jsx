@@ -3,8 +3,8 @@ import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from "r
 import Sidebar from "./components/layout/Sidebar";
 import Header from "./components/layout/Header";
 import BottomNav from "./components/layout/BottomNav";
-import WorkFormModal from "./components/works/WorkFormModal";
-import FiltersPanel from "./components/works/FiltersPanel";
+const WorkFormModal = React.lazy(() => import("./components/works/WorkFormModal"));
+const FiltersPanel = React.lazy(() => import("./components/works/FiltersPanel"));
 import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { worksApi } from "@/api/works";
@@ -244,13 +244,15 @@ export default function Layout({ children, currentPageName }) {
       {/* Mobile bottom navigation */}
       <BottomNav />
 
-      <WorkFormModal
+      <Suspense fallback={null}>
+      {showAddWork && <WorkFormModal
         open={showAddWork}
         onClose={() => { setShowAddWork(false); setEditingWork(null); }}
         work={editingWork}
         onSave={handleSaveWork}
         onAddGqSelection={ids => create.mutateAsync({ gqDocumentaries: ids })}
-      />
+      />}
+      </Suspense>
 
       <AlertDialog open={Boolean(deletion)} onOpenChange={open => {
         if (!open && !remove.isPending) setDeletion(null);
@@ -272,7 +274,8 @@ export default function Layout({ children, currentPageName }) {
         </AlertDialogContent>
       </AlertDialog>
 
-      <FiltersPanel
+      <Suspense fallback={null}>
+      {showFilters && <FiltersPanel
         open={showFilters}
         onClose={() => setShowFilters(false)}
         filters={filters}
@@ -280,7 +283,8 @@ export default function Layout({ children, currentPageName }) {
         works={works}
         searchQuery={searchQuery}
         showResultCount={isSuccess}
-      />
+      />}
+      </Suspense>
     </div>
   );
 }

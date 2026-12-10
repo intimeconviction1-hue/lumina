@@ -43,9 +43,17 @@ export default async function handler(req, res) {
       if (!SORT_COLUMNS.has(sort)) sort = 'created_date';
       let limit = parseInt(req.query.limit, 10);
       if (!Number.isFinite(limit) || limit <= 0 || limit > 10000) limit = 5000;
+      // Optional pagination; legacy callers retain the complete catalogue contract.
+      const offsetParam = req.query.offset;
+      const paginated = offsetParam !== undefined;
+      const offset = paginated ? Number(offsetParam) : 0;
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) {
+        return res.status(400).json({ error: 'Pagination invalide.' });
+      }
+      const order = `${sort} ${dir} nulls last${paginated ? ', id asc' : ''}`;
       const rows = await sql.query(
-        `select * from works order by ${sort} ${dir} nulls last limit $1`,
-        [limit]
+        `select * from works order by ${order} limit $1${paginated ? ' offset $2' : ''}`,
+        paginated ? [limit, offset] : [limit]
       );
       return res.status(200).json(rows.map(work => {
         const row = isPersonStudyImport(work) ? { ...work, from_person_study: true } : work;
